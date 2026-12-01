@@ -1,8 +1,11 @@
 import json, hashlib, re, os, subprocess, sys
 D = sys.argv[1]; OUT = sys.argv[2]
 os.makedirs(OUT + "/ex", exist_ok=True)
-PLAN = [("northwind","misclick","N9d48dfb6"),("railplan","fact",None),("tabletop","fail",None),("gatefold","omit",None),
-        ("carousel","fact",None),("deskflow","fail",None),("pocketflow","misclick",None),("retaildesk","omit",None)]
+# One pair per domain whose decision page looks distinct (a product photo, a price/option table,
+# a seat or slot grid), chosen from screenshots before looking at any method's score on it,
+# while keeping all four change types. RetailDesk is a tool-use API, so it shows text.
+PLAN = [("northwind","omit","N207419e8"),("railplan","fail","N2d670fc4"),("tabletop","fact","N7e333ac3"),("gatefold","fail","N1cf6da12"),
+        ("carousel","misclick","N852f8f5f"),("deskflow","fact","N985d6676"),("pocketflow","fact","N086f397e"),("retaildesk","omit",None)]
 METHODS = [("", "Full history"), ("ledger_events", "DC-Ledger"), ("magentic_dyn", "Magentic-One"), ("memgpt_genq", "MemGPT"), ("acon", "ACON"), ("resum", "ReSum")]
 def jl(p): return [json.loads(l) for l in open(p)]
 def h(s): return hashlib.sha256(s.encode()).hexdigest()
@@ -48,10 +51,15 @@ def pretty(act):
     if m:
         args = json.loads(m.group(2)); return m.group(1) + "(" + ", ".join(f'{k}="{v}"' for k, v in args.items()) + ")"
     return act
+def visible(l):
+    f = l.split("\t")
+    if len(f) > 3 and f[0].isdigit(): return f[2] or f[3]          # desktop accessibility row
+    m = re.search(r'UI element \d+: \{.*?"text": "([^"]+)"', l)     # mobile UI element
+    return m.group(1) if m else l.strip()
 def outcome(ta, tb):
     la, lb = ta.splitlines(), tb.splitlines()
-    da = [l.strip() for l in la if l not in lb and 3 < len(l.strip()) < 120]
-    db = [l.strip() for l in lb if l not in la and 3 < len(l.strip()) < 120]
+    da = [visible(l) for l in la if l not in lb]; da = [x for x in da if 3 < len(x) < 120]
+    db = [visible(l) for l in lb if l not in la]; db = [x for x in db if 3 < len(x) < 120]
     return (da[:2], db[:2])
 def res(d, cond, kind):
     p = f"{D}/{d}/results/{d}_release{('_'+cond) if cond else ''}_{kind}_reason.jsonl"

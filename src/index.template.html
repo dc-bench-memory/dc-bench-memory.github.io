@@ -188,7 +188,7 @@
   .opt.A { border-color: var(--a-line); color: var(--a); background: var(--a-soft); }
   .opt.B { border-color: var(--b-line); color: var(--b); background: var(--b-soft); }
   .opt i { font-style: normal; font-weight: 700; font-size: .68rem; }
-  .shot { background: #fff; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; height: 250px; display: flex; justify-content: center; }
+  .shot { background: #fff; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; height: 300px; display: flex; justify-content: center; }
   .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
   .shot.phone img { width: auto; object-fit: contain; }
   .shot pre { margin: 0; padding: 12px; font: 400 .72rem/1.55 "JetBrains Mono", monospace; color: #444; white-space: pre-wrap; word-break: break-word; width: 100%; overflow: auto; }
@@ -432,7 +432,7 @@
     <p class="lead">One pair from each domain: the step that differs, the L1 question, the shared current screen, each history's correct next action, and how six methods did on it.</p>
     <div class="tabs" id="ex-tabs" role="tablist" aria-label="Domain"></div>
     <div class="explorer" id="ex" aria-live="polite"></div>
-    <p class="note">Pairs were picked by a fixed rule for readability (one per domain, short questions, a spread of change types), not by results. ✓ / ✗ mark each history; a pair earns credit only with two ✓.</p>
+    <p class="note">One pair per domain, chosen from the decision-page screenshots to show the range of pages (product photos, option tables, seat and slot grids) and all four change types, before looking at how any method scored on them. ✓ / ✗ mark each history; a pair earns credit only with two ✓.</p>
   </section>
 
   <section id="results">
@@ -688,8 +688,10 @@
     var d = DOM[e.domain] || [e.domain, ""];
     var b = document.createElement("button"); b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab");
     b.innerHTML = esc(d[0]) + " <small>" + esc(d[1].split(" · ")[0]) + "</small>";
-    b.addEventListener("click", function () { cur = i; renderEx(); }); exTabs.appendChild(b);
+    b.addEventListener("click", function () { cur = i; renderEx(); if (history.replaceState) history.replaceState(null, "", "#ex-" + e.domain); }); exTabs.appendChild(b);
   });
+  var hm = /^#ex-(\w+)$/.exec(location.hash);
+  if (hm) EX.forEach(function (e, i) { if (e.domain === hm[1]) cur = i; });
   renderEx();
 
   /* ---------- copy bibtex ---------- */
