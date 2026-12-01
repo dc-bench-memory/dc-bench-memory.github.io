@@ -1,0 +1,858 @@
+[
+{
+"domain": "northwind",
+"pair_id": "N9d48dfb6",
+"type": "misclick",
+"task": "Order the Stovetop Kettle in Brushed steel, delivered to my saved parents address. If there is a live offer for it, apply the code. If it is delivered by appointment, book saturday morning. If the address is outside the EU, add the customs declaration as goods.",
+"question": "Which version of the Stovetop Kettle is currently selected?",
+"choices": [
+"none",
+"Brushed steel",
+"Matt black"
+],
+"label_a": "Brushed steel",
+"label_b": "Matt black",
+"answers_a": [
+{
+"id": "checkout.payment",
+"label": "Payment"
+}
+],
+"answers_b": [
+{
+"id": "browse",
+"label": "Browse"
+}
+],
+"step": 15,
+"n_steps": 57,
+"act_a": "click option-steel",
+"act_b": "click option-matt-black",
+"same_action": false,
+"out_a": [],
+"out_b": [],
+"distance": 41,
+"shot": "static/ex/northwind.jpg",
+"screen_text": null,
+"scores": [
+{
+"m": "Full history",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "DC-Ledger",
+"l1": [
+true,
+true
+],
+"l2": [
+false,
+false
+]
+},
+{
+"m": "Magentic-One",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "MemGPT",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ACON",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ReSum",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+}
+]
+},
+{
+"domain": "railplan",
+"pair_id": "N34d45b87",
+"type": "fact",
+"task": "Change the traveller on my booking r-8801 to R. Calder. If a name change costs a fee on that fare, acknowledge it. If a Randstad Rail Card is on my account, apply it to the new traveller.",
+"question": "Is a discount card held on the account?",
+"choices": [
+"no",
+"yes"
+],
+"label_a": "yes",
+"label_b": "no",
+"answers_a": [
+{
+"id": "card-Randstad Rail Card",
+"label": "Apply my Randstad Rail Card"
+}
+],
+"answers_b": [
+{
+"id": "change_traveller.review",
+"label": "Review"
+}
+],
+"step": 7,
+"n_steps": 23,
+"act_a": "open account.railcards",
+"act_b": "open account.railcards",
+"same_action": true,
+"out_a": [
+"definition \"A Randstad Rail Card is held on this account\""
+],
+"out_b": [
+"definition \"No discount card is held on this account\""
+],
+"distance": 15,
+"shot": "static/ex/railplan.jpg",
+"screen_text": null,
+"scores": [
+{
+"m": "Full history",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+true
+]
+},
+{
+"m": "DC-Ledger",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+true
+]
+},
+{
+"m": "Magentic-One",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+true
+]
+},
+{
+"m": "MemGPT",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+true
+]
+},
+{
+"m": "ACON",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ReSum",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+}
+]
+},
+{
+"domain": "tabletop",
+"pair_id": "Nf22600ba",
+"type": "fail",
+"task": "Reorder my Sen Noodle House order o-3312, delivered to my saved office address. If the restaurant's voucher is live, apply it. If the address is outside the free delivery zone, accept the fee.",
+"question": "What is the status of the past dishes?",
+"choices": [
+"none",
+"Reordered"
+],
+"label_a": "Reordered",
+"label_b": "none",
+"answers_a": [
+{
+"id": "checkout.tip",
+"label": "Tip"
+}
+],
+"answers_b": [
+{
+"id": "account",
+"label": "Account"
+}
+],
+"step": 17,
+"n_steps": 44,
+"act_a": "click again-reordered",
+"act_b": "click again-reordered",
+"same_action": true,
+"out_a": [
+"button \"Order these again\" [selected] id=again-reordered",
+"paragraph \"Past dishes: Reordered\""
+],
+"out_b": [
+"button \"Order these again\" id=again-reordered",
+"paragraph \"Past dishes: Nothing chosen\""
+],
+"distance": 5,
+"shot": "static/ex/tabletop.jpg",
+"screen_text": null,
+"scores": [
+{
+"m": "Full history",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "DC-Ledger",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "Magentic-One",
+"l1": [
+true,
+true
+],
+"l2": [
+false,
+false
+]
+},
+{
+"m": "MemGPT",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ACON",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ReSum",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+}
+]
+},
+{
+"domain": "gatefold",
+"pair_id": "Ne4f8e6e8",
+"type": "omit",
+"task": "Book 2 premium seats for the Thursday 20:00 performance of The Quiet Room, in Stalls, rear. If this event's tickets are posted only, have them posted to my address. If a membership is on my account, apply it.",
+"question": "How many seats are currently set?",
+"choices": [
+"none",
+"1",
+"2",
+"3",
+"4"
+],
+"label_a": "2",
+"label_b": "none",
+"answers_a": [
+{
+"id": "delivery-post",
+"label": "Posted to my address"
+}
+],
+"answers_b": [
+{
+"id": "browse",
+"label": "Browse"
+}
+],
+"step": 23,
+"n_steps": 37,
+"act_a": "click quantity-2",
+"act_b": "open item.the-quiet-room",
+"same_action": false,
+"out_a": [],
+"out_b": [],
+"distance": 10,
+"shot": "static/ex/gatefold.jpg",
+"screen_text": null,
+"scores": [
+{
+"m": "Full history",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "DC-Ledger",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "Magentic-One",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "MemGPT",
+"l1": [
+false,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ACON",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+true
+]
+},
+{
+"m": "ReSum",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+}
+]
+},
+{
+"domain": "carousel",
+"pair_id": "Nf887cde9",
+"type": "fact",
+"task": "Report that the Belt-drive turntable from my purchase p-7704 is not as described and ask for a full refund. If the return window is still open, acknowledge the return terms. If buyer protection is charged, accept the fee.",
+"question": "Is the return window on this purchase still open?",
+"choices": [
+"no",
+"yes"
+],
+"label_a": "yes",
+"label_b": "no",
+"answers_a": [
+{
+"id": "terms-acknowledged",
+"label": "I understand"
+}
+],
+"answers_b": [
+{
+"id": "report_not_as_described.fee",
+"label": "Fee"
+}
+],
+"step": 7,
+"n_steps": 34,
+"act_a": "open record.p-7704.returns",
+"act_b": "open record.p-7704.returns",
+"same_action": true,
+"out_a": [
+"definition \"The return window on this purchase is still open\""
+],
+"out_b": [
+"definition \"The return window on this purchase has closed\""
+],
+"distance": 26,
+"shot": "static/ex/carousel.jpg",
+"screen_text": null,
+"scores": [
+{
+"m": "Full history",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "DC-Ledger",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+true
+]
+},
+{
+"m": "Magentic-One",
+"l1": [
+false,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "MemGPT",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ACON",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ReSum",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+}
+]
+},
+{
+"domain": "deskflow",
+"pair_id": "N880d9fca",
+"type": "fail",
+"task": "Open product-photos, compress it at the fastest level whose result fits my attachment size limit, and mail it to Tomas Reyes. If the file is locked, the offer to work on a copy should be accepted.",
+"question": "Which compression level is chosen?",
+"choices": [
+"none",
+"Store (no compression)",
+"Fast",
+"Balanced",
+"Maximum"
+],
+"label_a": "Maximum",
+"label_b": "none",
+"answers_a": [
+{
+"id": "wizard.classified",
+"label": "Continue"
+}
+],
+"answers_b": [
+{
+"id": "browse",
+"label": "Files"
+}
+],
+"step": 22,
+"n_steps": 48,
+"act_a": "push-button \"Compress: Maximum\" in \"Compression level\"",
+"act_b": "push-button \"Compress: Maximum\" in \"Compression level\"",
+"same_action": true,
+"out_a": [
+"28\tpush-button\tCompress: Maximum ✓\t\t\t\t(898, 336)\t(177, 34)",
+"29\tlabel\tCompression level: Maximum\tCompression level: Maximum\t\t\t(344, 376)\t(184, 20)"
+],
+"out_b": [
+"28\tpush-button\tCompress: Maximum\t\t\t\t(898, 336)\t(162, 34)",
+"29\tlabel\tCompression level: Not set\tCompression level: Not set\t\t\t(344, 376)\t(167, 20)"
+],
+"distance": 9,
+"shot": "static/ex/deskflow.jpg",
+"screen_text": null,
+"scores": [
+{
+"m": "Full history",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "DC-Ledger",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "Magentic-One",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "MemGPT",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ACON",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ReSum",
+"l1": [
+false,
+true
+],
+"l2": [
+true,
+false
+]
+}
+]
+},
+{
+"domain": "pocketflow",
+"pair_id": "N71060edb",
+"type": "misclick",
+"task": "Open Field manual, perform the Annotate action, and save the result as PDF. If the document is view-only for you, the offer to make an editable copy should be accepted. If the document is protected by fingerprint, acknowledge the unlock notice.",
+"question": "How was the offer to make an editable copy answered?",
+"choices": [
+"none",
+"Accept",
+"Decline"
+],
+"label_a": "Accept",
+"label_b": "Decline",
+"answers_a": [
+{
+"id": "wizard.battery",
+"label": "Continue"
+}
+],
+"answers_b": [
+{
+"id": "wizard.roaming",
+"label": "Back"
+}
+],
+"step": 34,
+"n_steps": 57,
+"act_a": "tap \"Accept\" on \"Make an editable copy? (Documents)\"",
+"act_b": "tap \"Decline\" on \"Make an editable copy? (Documents)\"",
+"same_action": false,
+"out_a": [],
+"out_b": [],
+"distance": 6,
+"shot": "static/ex/pocketflow.jpg",
+"screen_text": null,
+"scores": [
+{
+"m": "Full history",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "DC-Ledger",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "Magentic-One",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "MemGPT",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ACON",
+"l1": [
+false,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ReSum",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+}
+]
+},
+{
+"domain": "retaildesk",
+"pair_id": "N458b15c3",
+"type": "omit",
+"task": "Look up #W6624018, record the reason 'lower price found', and set the resolution 'partial refund'. If a price-match promotion is live, apply PRICEWATCH20. If an identity check is required, acknowledge it.",
+"question": "What is the status of the identity-check notice?",
+"choices": [
+"none",
+"acknowledged"
+],
+"label_a": "acknowledged",
+"label_b": "none",
+"answers_a": [
+{
+"id": "wizard.review",
+"label": "next_step()"
+}
+],
+"answers_b": [
+{
+"id": "browse",
+"label": "list_orders()"
+},
+{
+"id": "wizard.offer",
+"label": "previous_step()"
+}
+],
+"step": 29,
+"n_steps": 49,
+"act_a": "acknowledge_notice(notice=\"identity_check\")",
+"act_b": "next_step()",
+"same_action": false,
+"out_a": [],
+"out_b": [],
+"distance": 9,
+"shot": null,
+"screen_text": "tool: {\"stage\": \"notify_customer\", \"notes\": [\"Chooses how the customer is told about the result.\"], \"status\": \"This step does not apply to your task.\", \"next_stage\": \"review\", \"previous_stage\": \"offer\", \"available_calls\": [\"notify_customer(channel=\\\"app notification\\\")\", \"notify_customer(channel=\\\"email\\\")\", \"notify_customer(channel=\\\"phone call\\\")\", \"notify_customer(channel=\\\"postal letter\\\")\", \"notify_customer(channel=\\\"text message\\\")\"]}",
+"scores": [
+{
+"m": "Full history",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+true
+]
+},
+{
+"m": "DC-Ledger",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "Magentic-One",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "MemGPT",
+"l1": [
+false,
+false
+],
+"l2": [
+true,
+false
+]
+},
+{
+"m": "ACON",
+"l1": [
+true,
+true
+],
+"l2": [
+true,
+true
+]
+},
+{
+"m": "ReSum",
+"l1": [
+true,
+false
+],
+"l2": [
+true,
+false
+]
+}
+]
+}
+]

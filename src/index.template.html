@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC-Bench</title>
+<meta name="description" content="DC-Bench: Does Agent Memory Keep What Decisions Depend On? 800 counterfactual trajectory pairs across web, desktop, mobile and tool use.">
+<meta property="og:title" content="DC-Bench: Does Agent Memory Keep What Decisions Depend On?">
+<meta property="og:description" content="800 counterfactual trajectory pairs that test whether agent memory keeps, and acts on, the information the next decision depends on.">
+<meta property="og:image" content="https://dc-bench-memory.github.io/static/teaser.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317181a'/%3E%3Cpath d='M9 10h6M9 16h6M9 22h6' stroke='%2386a8ff' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M19 10h4M19 16h4M19 22h4' stroke='%23f0955a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfbfa; --surface: #ffffff; --surface-2: #f4f4f1; --surface-3: #ececE8; --fg: #16171a; --muted: #5d6066; --faint: #8b8e93;
+    --line: #e5e5e0; --line-2: #d6d6d0;
+    --a: #1f5fd1; --a-soft: #e9f0fd; --b: #d2601a; --b-soft: #fcefe5;
+    --ok: #1d8a4f; --ok-soft: #e4f5eb; --no: #b23a2e; --no-soft: #fbe9e7;
+    --ours: #c2361d; --ours-soft: #fdf0ec; --dot-l1: #1f5fd1; --dot-l2: #d2601a; --rail: #d9d9d3;
+    --shadow: 0 1px 2px rgba(20,20,20,.04), 0 6px 20px rgba(20,20,20,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111214; --surface: #18191c; --surface-2: #1f2024; --surface-3: #26272c; --fg: #ececea; --muted: #a4a7ab; --faint: #7c7f84;
+      --line: #2b2d31; --line-2: #3a3c41;
+      --a: #86a8ff; --a-soft: #1b2438; --b: #f0955a; --b-soft: #2f2219;
+      --ok: #5fd08f; --ok-soft: #16291f; --no: #ff8a7a; --no-soft: #2f1a18;
+      --ours: #ff8a70; --ours-soft: #2b1a16; --dot-l1: #86a8ff; --dot-l2: #f0955a; --rail: #3a3c41;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--a); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .narrow { max-width: 760px; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .grid-fix > * { min-width: 0; }
+
+  nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 22px; height: 54px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  nav .brand { display: flex; align-items: center; gap: 9px; font-family: "Bricolage Grotesque", Inter, sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--fg); margin-right: auto; letter-spacing: -.01em; }
+  nav .brand:hover { text-decoration: none; }
+  nav a.l { color: var(--muted); font-size: .88rem; font-weight: 500; }
+  nav a.l:hover { color: var(--fg); text-decoration: none; }
+  .logo { width: 24px; height: 24px; border-radius: 7px; background: var(--fg); display: grid; place-items: center; }
+  .logo svg { width: 16px; height: 16px; }
+
+  header.hero { text-align: center; padding: 64px 0 34px; }
+  .hero h1 { font-family: "Bricolage Grotesque", Inter, sans-serif; font-weight: 800; font-size: clamp(3rem, 9vw, 5.2rem); line-height: 1; letter-spacing: -.035em; margin: 0; display: inline-flex; align-items: center; gap: .18em; }
+  .hero h1 .logo { width: .82em; height: .82em; border-radius: .2em; }
+  .hero h1 .logo svg { width: .55em; height: .55em; }
+  .hero .q { font-family: "Bricolage Grotesque", Inter, sans-serif; font-weight: 600; font-size: clamp(1.25rem, 3.4vw, 1.9rem); line-height: 1.25; letter-spacing: -.015em; margin: 16px auto 0; max-width: 760px; }
+  .hero .q em { font-style: normal; color: var(--b); }
+  .authors { margin-top: 22px; color: var(--muted); font-size: .98rem; }
+  .authors .tbd { font-style: italic; color: var(--faint); }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: .92rem; background: var(--fg); color: var(--bg); border: 1px solid var(--fg); }
+  .btn:hover { text-decoration: none; opacity: .88; }
+  .btn svg { width: 16px; height: 16px; }
+  .btn.soon { background: var(--surface); color: var(--muted); border-color: var(--line); cursor: default; }
+  .btn.soon:hover { opacity: 1; }
+  .btn .tag { font: 600 .64rem/1 "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); border-left: 1px solid var(--line); padding-left: 8px; }
+
+  figure { margin: 0; }
+  .fig { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+  .fig img { display: block; width: 100%; height: auto; }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: 12px; line-height: 1.55; }
+  figcaption b { color: var(--fg); font-weight: 600; }
+
+  .headline { margin: 30px 0 0; font-family: "Bricolage Grotesque", Inter, sans-serif; font-weight: 600; font-size: clamp(1.2rem, 2.6vw, 1.55rem); line-height: 1.35; letter-spacing: -.01em; max-width: 860px; }
+  .headline .A { color: var(--a); } .headline .B { color: var(--b); }
+  .stats { margin-top: 22px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stat { padding: 18px 18px 16px 0; }
+  .stat + .stat { padding-left: 18px; border-left: 1px solid var(--line); }
+  .stat .n { font-family: "Bricolage Grotesque", Inter, sans-serif; font-size: 2rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
+  .stat .n small { font-size: .5em; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+  .stat p { margin: 6px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+
+  section { padding: 72px 0 6px; }
+  h2 { font-family: "Bricolage Grotesque", Inter, sans-serif; font-size: clamp(1.6rem, 3.6vw, 2.1rem); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 8px; }
+  h3 { font-family: "Bricolage Grotesque", Inter, sans-serif; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; margin: 34px 0 4px; }
+  .kicker { font: 600 .72rem/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; }
+  .lead { color: var(--muted); margin: 0 0 22px; max-width: 760px; }
+  p { margin: 0 0 14px; }
+  .abstract p { font-size: .98rem; color: color-mix(in srgb, var(--fg) 88%, var(--muted)); }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px; box-shadow: var(--shadow); }
+  .card .kicker { margin-bottom: 8px; }
+  .card h4 { margin: 0 0 6px; font-size: 1rem; font-weight: 600; }
+  .card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .note { color: var(--faint); font-size: .84rem; margin-top: 12px; line-height: 1.55; }
+
+  /* tabs */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tab { border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 600 .82rem Inter, sans-serif; padding: 7px 12px; border-radius: 10px; cursor: pointer; display: inline-flex; gap: 7px; align-items: baseline; }
+  .tab small { font: 500 .66rem "JetBrains Mono", monospace; color: var(--faint); text-transform: uppercase; letter-spacing: .04em; }
+  .tab.on { border-color: var(--fg); color: var(--fg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--fg); }
+  .tab:focus-visible, .seg button:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+
+  /* explorer */
+  .explorer { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+  .ex-top { padding: 18px 20px 16px; border-bottom: 1px solid var(--line); }
+  .ex-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .chip { font: 600 .66rem/1 "JetBrains Mono", monospace; letter-spacing: .05em; text-transform: uppercase; padding: 5px 7px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+  .ex-task { font-size: 1rem; font-weight: 500; }
+  .ex-task b { font-weight: 600; color: var(--faint); font: 600 .72rem "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; margin-right: 8px; }
+  .ex-body { display: grid; grid-template-columns: 1fr 1.05fr; }
+  .ex-left { padding: 18px 20px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; }
+  .ex-right { padding: 18px 20px; background: var(--surface-2); display: flex; flex-direction: column; gap: 12px; }
+  .blk-h { font: 600 .7rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
+  .hist { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: start; font-size: .88rem; }
+  .hl { font: 700 .72rem/1 "JetBrains Mono", monospace; padding: 5px 7px; border-radius: 6px; margin-top: 1px; }
+  .hl.A { background: var(--a-soft); color: var(--a); } .hl.B { background: var(--b-soft); color: var(--b); }
+  .act { font: 500 .8rem/1.5 "JetBrains Mono", monospace; word-break: break-word; }
+  .act .out { display: block; color: var(--muted); font-weight: 400; }
+  .qbox { font-size: .9rem; }
+  .qbox .q { font-weight: 600; margin-bottom: 8px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opt { font: 500 .78rem/1 "JetBrains Mono", monospace; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); display: inline-flex; gap: 6px; align-items: center; }
+  .opt.A { border-color: var(--a); color: var(--a); background: var(--a-soft); }
+  .opt.B { border-color: var(--b); color: var(--b); background: var(--b-soft); }
+  .opt i { font-style: normal; font-weight: 700; font-size: .7rem; }
+  .screen { background: #fff; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; max-height: 300px; display: flex; justify-content: center; }
+  .screen img { display: block; width: 100%; height: auto; object-fit: cover; object-position: top; }
+  .screen.phone img { width: auto; max-height: 300px; }
+  .screen pre { margin: 0; padding: 12px; font: 400 .72rem/1.55 "JetBrains Mono", monospace; color: #444; white-space: pre-wrap; word-break: break-word; width: 100%; max-height: 300px; overflow: auto; }
+  .l2row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .l2c { border-radius: 10px; padding: 10px 12px; font-size: .86rem; }
+  .l2c.A { background: var(--a-soft); } .l2c.B { background: var(--b-soft); }
+  .l2c .who { font: 700 .66rem/1 "JetBrains Mono", monospace; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 5px; }
+  .l2c.A .who { color: var(--a); } .l2c.B .who { color: var(--b); }
+  .l2c .act { font-size: .8rem; }
+  .ex-scores { border-top: 1px solid var(--line); padding: 16px 20px 18px; }
+  .sc { display: grid; grid-template-columns: minmax(110px, 1.2fr) repeat(2, minmax(150px, 1fr)); gap: 0; font-size: .86rem; }
+  .sc > div { padding: 7px 8px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; }
+  .sc .h { font: 600 .66rem/1.2 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); }
+  .sc .ours { color: var(--ours); font-weight: 600; }
+  .mk { font: 700 .66rem/1 "JetBrains Mono", monospace; width: 22px; height: 20px; border-radius: 5px; display: inline-grid; place-items: center; }
+  .mk.y { background: var(--ok-soft); color: var(--ok); } .mk.n { background: var(--no-soft); color: var(--no); }
+  .pair { margin-left: 6px; font: 600 .68rem/1 "JetBrains Mono", monospace; padding: 4px 6px; border-radius: 5px; }
+  .pair.y { background: var(--ok); color: #fff; } .pair.n { background: transparent; color: var(--faint); border: 1px dashed var(--line-2); }
+
+  /* leaderboard */
+  .lb-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: 600 .8rem Inter, sans-serif; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: var(--fg); color: var(--bg); }
+  .tablebox { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 12px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font: 600 .68rem/1.2 "JetBrains Mono", monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; background: var(--surface); }
+  thead th.sorted { color: var(--fg); }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tbody tr:last-child { border-bottom: 0; }
+  tbody tr.ours td { background: var(--ours-soft); }
+  tbody tr.ours td:first-child .m { color: var(--ours); font-weight: 600; }
+  tbody tr.ref td { color: var(--muted); }
+  td .src { display: block; font-size: .74rem; color: var(--faint); }
+  .cat { display: inline-block; font: 600 .64rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; border-radius: 5px; background: var(--surface-2); color: var(--muted); }
+  .barcell { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  .barcell .track { width: 84px; height: 7px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .barcell .fill { height: 100%; border-radius: 4px; }
+  .fill.l1 { background: color-mix(in srgb, var(--dot-l1) 55%, transparent); }
+  .fill.l2 { background: color-mix(in srgb, var(--dot-l2) 60%, transparent); }
+  tr.ours .fill { background: var(--ours); }
+  tr.ref .fill { background: var(--rail); }
+  .barcell .v { width: 34px; }
+
+  /* gap chart */
+  .gap { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 16px 18px 12px; }
+  .gap-legend { display: flex; gap: 16px; justify-content: flex-end; font-size: .8rem; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; }
+  .gap-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .gap-row { display: grid; grid-template-columns: 170px 1fr 96px; align-items: center; gap: 12px; padding: 5px 0; font-size: .86rem; }
+  .gap-row .name.ours { color: var(--ours); font-weight: 600; }
+  .gap-row .name.ref { color: var(--muted); }
+  .gap-track { position: relative; height: 18px; }
+  .gap-track .axis { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+  .gap-track .seg-l { position: absolute; top: calc(50% - 2px); height: 4px; border-radius: 2px; background: var(--rail); transition: left .35s, width .35s; }
+  .gap-track .d { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--surface); transition: left .35s; }
+  .gap-track .d.l1 { background: var(--dot-l1); } .gap-track .d.l2 { background: var(--dot-l2); }
+  .gap-vals { font: 500 .74rem "JetBrains Mono", monospace; color: var(--muted); text-align: right; white-space: nowrap; }
+  .gap-axis { display: grid; grid-template-columns: 170px 1fr 96px; gap: 12px; font: 500 .68rem "JetBrains Mono", monospace; color: var(--faint); margin-top: 4px; }
+  .gap-axis .ticks { display: flex; justify-content: space-between; }
+
+  .split { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: start; }
+  .ledger { font: 400 .78rem/1.65 "JetBrains Mono", monospace; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; box-shadow: var(--shadow); white-space: pre; }
+  .ledger .h { color: var(--faint); } .ledger .p { color: var(--b); } .ledger .c { color: var(--a); }
+  .parts { display: grid; gap: 10px; margin: 16px 0; }
+  .part { display: grid; grid-template-columns: 92px 1fr; gap: 12px; font-size: .9rem; align-items: baseline; }
+  .part .k { font: 600 .7rem/1.4 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); }
+  .part .v { color: var(--muted); }
+  .part .v b { color: var(--fg); font-weight: 600; }
+
+  pre.bib { font: 400 .78rem/1.6 "JetBrains Mono", monospace; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; color: var(--muted); margin: 0; }
+  .bibwrap { position: relative; }
+  .copy { position: absolute; top: 10px; right: 10px; font: 600 .72rem Inter, sans-serif; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+
+  footer { margin-top: 80px; border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--faint); font-size: .84rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 880px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .cards, .split, .ex-body { grid-template-columns: 1fr; }
+    .ex-left { border-right: 0; border-bottom: 1px solid var(--line); }
+    .gap-row, .gap-axis { grid-template-columns: 112px 1fr 74px; gap: 8px; }
+    .fig { padding: 10px; }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 0 16px; }
+    header.hero { padding-top: 44px; }
+    nav a.l.opt { display: none; }
+    .stat .n { font-size: 1.6rem; }
+    .sc { grid-template-columns: 96px 1fr 1fr; font-size: .8rem; }
+    .sc > div { padding: 6px 4px; }
+    .pair { display: none; }
+    .ex-top, .ex-left, .ex-right, .ex-scores { padding-left: 14px; padding-right: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .gap-track .d, .gap-track .seg-l { transition: none; } }
+</style>
+</head>
+<body>
+
+<nav aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4h4M3 8h4M3 12h4" stroke="#86a8ff" stroke-width="1.8" stroke-linecap="round"/><path d="M10 4h3M10 8h3M10 12h3" stroke="#f0955a" stroke-width="1.8" stroke-linecap="round"/></svg></span>DC-Bench</a>
+    <a class="l" href="#benchmark">Benchmark</a>
+    <a class="l" href="#explore">Examples</a>
+    <a class="l" href="#results">Results</a>
+    <a class="l opt" href="#dc-ledger">DC-Ledger</a>
+    <a class="l opt" href="#citation">BibTeX</a>
+  </div>
+</nav>
+
+<main id="top">
+<div class="wrap">
+
+  <header class="hero">
+    <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4h4M3 8h4M3 12h4" stroke="#86a8ff" stroke-width="1.8" stroke-linecap="round"/><path d="M10 4h3M10 8h3M10 12h3" stroke="#f0955a" stroke-width="1.8" stroke-linecap="round"/></svg></span>DC-Bench</h1>
+    <p class="q">Does agent memory keep <em>what decisions depend on?</em></p>
+    <div class="authors"><span class="tbd">Authors and affiliations will be listed with the arXiv release.</span></div>
+    <div class="buttons">
+      <span class="btn soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Paper<span class="tag">Coming soon</span></span>
+      <span class="btn soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code<span class="tag">Coming soon</span></span>
+      <span class="btn soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>Dataset<span class="tag">Coming soon</span></span>
+    </div>
+  </header>
+
+  <figure>
+    <div class="fig"><img src="static/teaser.png" alt="Two histories of the task 'Order the Stovetop Kettle in Brushed steel' share every step except step 15. History A selects Brushed steel; history B misclicks Matt black. Both reach the same gift-wrap page, where the colour is no longer shown. L1 asks which colour was selected; L2 asks what the agent should do next: Payment in A, Browse to fix the colour in B." width="1901" height="834" fetchpriority="high"></div>
+    <figcaption><b>One DC-Bench pair.</b> Both histories share the task and every step except one, and both end on the same gift-wrap page, which no longer shows the colour. The correct next action differs: <i>Payment</i> in history A, <i>Browse</i> to fix the colour in history B. A pair counts only if both histories are answered correctly, so an agent that always clicks <i>Payment</i> gets no credit.</figcaption>
+  </figure>
+
+  <p class="headline">Two histories that differ in <span class="A">one earlier detail</span> and need <span class="B">different next actions</span>: an agent can get both right only if its memory kept that detail and it acts on it.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">800 <small>pairs</small></div><p>across 8 domains: five websites, a desktop app, a mobile app and a tool-use API</p></div>
+    <div class="stat"><div class="n">41.7<small>%</small></div><p>next-action accuracy even with the full, uncompressed history</p></div>
+    <div class="stat"><div class="n">27.9<small>%</small></div><p>the best of 12 existing memory methods, on the same pairs</p></div>
+    <div class="stat"><div class="n">37.5<small>%</small></div><p>DC-Ledger, our training-free memory, at about a third of the full history's prompt length</p></div>
+  </div>
+
+  <section class="abstract narrow" id="abstract">
+    <div class="kicker">Abstract</div>
+    <p>LLM agents performing multi-step tasks often need earlier observations or action outcomes that are no longer available in the current observation. We call this information <em>decision-critical</em> when changing its value changes the correct next action while the task and current observation remain fixed. Existing memory benchmarks evaluate information recovery or task execution, but do not systematically check whether changing the earlier information being tested changes the correct next action.</p>
+    <p>We introduce the <b>Decision-Critical Memory Benchmark (DC-Bench)</b>, containing 800 trajectory pairs across eight domains spanning web, desktop, mobile, and tool use. Each pair differs locally in earlier information but shares the same task and current observation, while requiring different next actions. We evaluate information recoverability (L1) through a fixed reader and decision use (L2) through a fixed policy, testing whether the same memory supports recovery of decision-critical information and correct action selection. Paired accuracy requires correct responses for both trajectories, so a default response that succeeds in only one receives no credit.</p>
+    <p>We evaluate 12 existing methods covering rule-based history retention, in-context memory, and external memory. Their best paired accuracies are 57.5% at L1 and 27.9% at L2. We also introduce <b>DC-Ledger</b>, a training-free in-context memory method that selects ledger fields by reasoning about how different values would change the correct action. It achieves 64.6% at L1 and 37.5% at L2, outperforming the evaluated existing methods at both levels.</p>
+  </section>
+
+  <section id="benchmark">
+    <div class="kicker">The benchmark</div>
+    <h2>One changed detail, two different correct actions</h2>
+    <p class="lead">Each test case is a pair of agent histories built so that only memory can tell them apart. A memory method compresses each history; we then test the same memory twice.</p>
+    <div class="cards grid-fix">
+      <div class="card">
+        <div class="kicker">Pair</div>
+        <h4>Counterfactual histories</h4>
+        <p>Same task, same current screen, same available actions. One earlier step differs: a misclick, a failed action, a skipped step, or a different fact on a page. That difference changes the correct next action.</p>
+      </div>
+      <div class="card">
+        <div class="kicker" style="color:var(--a)">L1 · recoverability</div>
+        <h4>Is the detail still in memory?</h4>
+        <p>A fixed reader answers a multiple-choice question about the changed detail, using only the method's memory.</p>
+      </div>
+      <div class="card">
+        <div class="kicker" style="color:var(--b)">L2 · decision use</div>
+        <h4>Does the memory lead to the right action?</h4>
+        <p>A fixed policy picks the next action from every clickable element on the screen, using the same memory.</p>
+      </div>
+    </div>
+    <p class="note">Both levels use <b>paired accuracy</b>: a pair scores only if both histories are answered correctly. With no memory, the two histories look identical, so L2 is 0 by construction. Evaluation runs offline on fixed trajectories; there is no live environment to set up.</p>
+  </section>
+
+  <section id="explore">
+    <div class="kicker">Examples</div>
+    <h2>Browse real pairs</h2>
+    <p class="lead">One pair from each domain, with the step that differs, the L1 question, the shared current screen and each history's correct next action. Below each pair: how six methods did on it.</p>
+    <div class="tabs" id="ex-tabs" role="tablist" aria-label="Domain"></div>
+    <div class="explorer" id="ex" aria-live="polite"></div>
+    <p class="note">Pairs were picked by a fixed rule for readability (one per domain, short questions, a spread of change types), not by results. The kettle pair is the one in the figure above. ✓ / ✗ mark each history; a pair earns credit only with two ✓.</p>
+  </section>
+
+  <section id="results">
+    <div class="kicker">Results</div>
+    <h2>Recovering a detail is not the same as acting on it</h2>
+    <p class="lead">Every method recovers the changed detail (L1) far more often than it chooses the right next action (L2). Paired accuracy, %, on all 800 pairs.</p>
+    <div class="tabs" id="gap-tabs" role="tablist" aria-label="Surface"></div>
+    <div class="gap" id="gap"></div>
+
+    <div class="lb-head" style="margin-top:44px">
+      <div>
+        <h3 style="margin-top:0">Leaderboard</h3>
+        <p class="lead" style="margin:0">Click a column to sort.</p>
+      </div>
+      <div class="seg" aria-label="Columns">
+        <button class="on" data-view="overall">Overall</button>
+        <button data-view="domains">By surface</button>
+      </div>
+    </div>
+    <div class="tablebox"><table id="lb"><thead></thead><tbody></tbody></table></div>
+    <p class="note">Memory writer and L2 policy: Qwen3.8-27B (4-bit AWQ). L1 reader: Qwen3.5-9B. Rule-based methods are named by what they keep, with an agent that uses that window. Tokens: median prompt length at the decision. Random choice scores about 13% at L1 and about 1% at L2. DC-Ledger is significantly better than every other non-reference method at both levels.</p>
+  </section>
+
+  <section id="dc-ledger">
+    <div class="kicker">Method</div>
+    <h2>DC-Ledger</h2>
+    <div class="split grid-fix">
+      <div>
+        <p>A training-free, in-context memory that keeps what the next decision depends on. When the history grows past a budget, the model rewrites its memory into three parts:</p>
+        <div class="parts">
+          <div class="part"><span class="k">Ledger</span><span class="v">One row per piece of information the task requires a decision about: what the task <b>asks for</b>, what a page has <b>confirmed</b>, and a <b>status</b>.</span></div>
+          <div class="part"><span class="k">Event log</span><span class="v">The outcomes behind ledger values, especially actions whose effect did not show: errors, unchanged values, refusals.</span></div>
+          <div class="part"><span class="k">Raw tail</span><span class="v">The most recent steps, kept verbatim.</span></div>
+        </div>
+        <div class="ledger"><span class="h">field          | target                  | confirmed  | status</span>
+<span class="p">Item in Basket | 26 cm Cast Iron Skillet | Not added  | pending</span>
+<span class="c">Item in Basket | 26 cm Cast Iron Skillet | Added      | confirmed</span></div>
+        <p class="note">A real row before and after one rewrite. A value becomes <i>confirmed</i> only once a page displays it, not when the agent clicks.</p>
+      </div>
+      <figure>
+        <div class="fig"><img src="static/tokens.png" alt="Scatter plot of L2 paired accuracy against median decision-prompt tokens on a log scale. DC-Ledger reaches about 37.5% at about 5.7k tokens, near full history at 41.7% and 17.6k tokens, and above every existing method." width="934" height="689" loading="lazy"></div>
+        <figcaption><b>Accuracy vs. prompt length.</b> DC-Ledger matches keeping recent raw steps with about a third as many prompt tokens, and is above every existing method.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="citation" class="narrow">
+    <div class="kicker">Citation</div>
+    <h2>BibTeX</h2>
+    <div class="bibwrap">
+      <button class="copy" id="copybib" type="button">Copy</button>
+      <pre class="bib" id="bib">@misc{dcbench2026,
+  title  = {DC-Bench: Does Agent Memory Keep What Decisions Depend On?},
+  author = {Authors listed with the arXiv release},
+  year   = {2026},
+  note   = {arXiv link coming soon}
+}</pre>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap"><span>DC-Bench · code (MIT) and dataset (CC BY 4.0) coming soon</span><a href="#top">Back to top ↑</a></div>
+</footer>
+
+<script id="examples" type="application/json">/*EXAMPLES*/</script>
+<script>
+(function () {
+  "use strict";
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* ---------- Table 2 ---------- */
+  // [method, source, category, L1 all, L1 web, desk, mob, tool, L2 all, web, desk, mob, tool, median tokens (k)]
+  var R = [
+    ["Full history", "", "Reference", 76.0, 88.6, 54.0, 39.0, 72.0, 41.7, 50.8, 18.0, 31.0, 31.0, 17.6],
+    ["Recent steps, 6k tokens", "", "Reference", 46.8, 56.8, 33.0, 6.0, 51.0, 18.9, 20.2, 27.0, 3.0, 20.0, 6.6],
+    ["DC-Ledger", "ours", "In-context", 64.6, 68.6, 66.0, 45.0, 63.0, 37.5, 42.8, 36.0, 23.0, 27.0, 5.7],
+    ["Magentic-One", "Fourney et al., 2024", "In-context", 54.2, 60.8, 40.0, 43.0, 47.0, 27.9, 29.0, 30.0, 16.0, 32.0, 4.8],
+    ["MemGPT", "Packer et al., 2024", "External", 57.5, 66.2, 49.0, 26.0, 54.0, 26.4, 33.6, 17.0, 6.0, 20.0, 6.8],
+    ["ACON", "Kang et al., 2026", "In-context", 53.9, 62.8, 38.0, 28.0, 51.0, 23.1, 29.2, 15.0, 6.0, 18.0, 3.0],
+    ["Last 8 obs. + all actions", "Agent-S3", "Rule-based", 40.7, 47.2, 27.0, 20.0, 43.0, 20.1, 23.8, 16.0, 13.0, 13.0, 3.9],
+    ["ReSum", "Wu et al., 2026", "In-context", 42.6, 49.8, 34.0, 3.0, 55.0, 14.0, 17.4, 9.0, 0.0, 16.0, 2.9],
+    ["Last 3 obs. + all actions", "WebVoyager", "Rule-based", 28.7, 33.0, 18.0, 16.0, 31.0, 9.8, 11.8, 7.0, 5.0, 7.0, 2.7],
+    ["Mem0", "Chhikara et al., 2025", "External", 28.0, 32.2, 17.0, 13.0, 33.0, 8.1, 9.0, 7.0, 6.0, 7.0, 1.3],
+    ["BM25 retrieval", "", "External", 18.6, 19.6, 12.0, 9.0, 30.0, 6.8, 7.0, 9.0, 6.0, 4.0, 2.6],
+    ["Dense retrieval", "", "External", 20.4, 20.8, 20.0, 13.0, 26.0, 6.2, 6.0, 6.0, 7.0, 7.0, 2.4],
+    ["Current obs. + all actions", "StEP", "Rule-based", 25.9, 30.2, 15.0, 14.0, 27.0, 4.1, 5.4, 2.0, 4.0, 0.0, 1.5],
+    ["Current obs. + last 5 actions", "MindAct", "Rule-based", 6.0, 7.0, 1.0, 3.0, 9.0, 1.1, 1.6, 0.0, 0.0, 1.0, 0.8],
+    ["Current obs. + last action", "WebArena", "Rule-based", 1.1, 1.2, 1.0, 1.0, 1.0, 1.1, 1.8, 0.0, 0.0, 0.0, 0.8]
+  ];
+
+  /* ---------- gap chart ---------- */
+  var SURF = [["All", 3, 8], ["Web", 4, 9], ["Desktop", 5, 10], ["Mobile", 6, 11], ["Tool use", 7, 12]];
+  var GAPM = ["Full history", "DC-Ledger", "MemGPT", "Magentic-One", "ACON", "ReSum", "Last 8 obs. + all actions", "Mem0", "Recent steps, 6k tokens"];
+  var gapEl = document.getElementById("gap"), gapTabs = document.getElementById("gap-tabs"), surf = 0;
+  function renderGap() {
+    var s = SURF[surf];
+    var rows = GAPM.map(function (n) { return R.filter(function (r) { return r[0] === n; })[0]; });
+    rows.sort(function (a, b) { return b[s[2]] - a[s[2]]; });
+    var html = '<div class="gap-legend"><span><i class="dot" style="background:var(--dot-l1)"></i>L1 recover the detail</span><span><i class="dot" style="background:var(--dot-l2)"></i>L2 choose the action</span></div>';
+    rows.forEach(function (r) {
+      var l1 = r[s[1]], l2 = r[s[2]], lo = Math.min(l1, l2), hi = Math.max(l1, l2);
+      var cls = r[1] === "ours" ? "ours" : (r[2] === "Reference" ? "ref" : "");
+      html += '<div class="gap-row"><span class="name ' + cls + '">' + esc(r[0]) + '</span><div class="gap-track" role="img" aria-label="' + esc(r[0]) + ': L1 ' + l1.toFixed(1) + '%, L2 ' + l2.toFixed(1) + '%"><span class="axis"></span><span class="seg-l" style="left:' + lo + '%;width:' + (hi - lo) + '%"></span><span class="d l2" style="left:' + l2 + '%"></span><span class="d l1" style="left:' + l1 + '%"></span></div><span class="gap-vals">' + l1.toFixed(1) + ' → ' + l2.toFixed(1) + '</span></div>';
+    });
+    html += '<div class="gap-axis"><span></span><span class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></span><span></span></div>';
+    gapEl.innerHTML = html;
+    Array.prototype.forEach.call(gapTabs.children, function (b, i) { b.classList.toggle("on", i === surf); b.setAttribute("aria-selected", i === surf); });
+  }
+  SURF.forEach(function (s, i) {
+    var b = document.createElement("button"); b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab"); b.textContent = s[0];
+    b.addEventListener("click", function () { surf = i; renderGap(); }); gapTabs.appendChild(b);
+  });
+  renderGap();
+
+  /* ---------- leaderboard ---------- */
+  var VIEWS = {
+    overall: [{ h: "Method", k: 0 }, { h: "Type", k: 2 }, { h: "L1 recover", k: 3, bar: "l1" }, { h: "L2 act", k: 8, bar: "l2" }, { h: "Tokens", k: 13, fmt: function (v) { return v.toFixed(1) + "k"; } }],
+    domains: [{ h: "Method", k: 0 }, { h: "L1 web", k: 4 }, { h: "L1 desk.", k: 5 }, { h: "L1 mob.", k: 6 }, { h: "L1 tool", k: 7 }, { h: "L2 web", k: 9 }, { h: "L2 desk.", k: 10 }, { h: "L2 mob.", k: 11 }, { h: "L2 tool", k: 12 }]
+  };
+  var view = "overall", sortK = 8, desc = true;
+  var thead = document.querySelector("#lb thead"), tbody = document.querySelector("#lb tbody");
+  function renderLB() {
+    var cols = VIEWS[view];
+    if (!cols.some(function (c) { return c.k === sortK; })) { sortK = cols[cols.length - 1].k; desc = true; }
+    thead.innerHTML = "<tr>" + cols.map(function (c) {
+      var on = c.k === sortK;
+      return '<th data-k="' + c.k + '" class="' + (on ? "sorted" : "") + '" aria-sort="' + (on ? (desc ? "descending" : "ascending") : "none") + '">' + esc(c.h) + (on ? (desc ? " ↓" : " ↑") : "") + "</th>";
+    }).join("") + "</tr>";
+    var rows = R.slice().sort(function (a, b) {
+      var x = a[sortK], y = b[sortK];
+      if (typeof x === "string") return desc ? y.localeCompare(x) : x.localeCompare(y);
+      return desc ? y - x : x - y;
+    });
+    tbody.innerHTML = rows.map(function (r) {
+      var cls = r[1] === "ours" ? "ours" : (r[2] === "Reference" ? "ref" : "");
+      return '<tr class="' + cls + '">' + cols.map(function (c) {
+        var v = r[c.k];
+        if (c.k === 0) return '<td><span class="m">' + esc(v) + "</span>" + (r[1] && r[1] !== "ours" ? '<span class="src">' + esc(r[1]) + "</span>" : "") + "</td>";
+        if (c.k === 2) return '<td style="text-align:left"><span class="cat">' + esc(v) + "</span></td>";
+        if (c.bar) return '<td><div class="barcell"><div class="track"><div class="fill ' + c.bar + '" style="width:' + v + '%"></div></div><span class="v">' + v.toFixed(1) + "</span></div></td>";
+        return "<td>" + (c.fmt ? c.fmt(v) : v.toFixed(1)) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+  }
+  thead.addEventListener("click", function (e) {
+    var th = e.target.closest("th"); if (!th) return;
+    var k = +th.dataset.k;
+    if (k === sortK) desc = !desc; else { sortK = k; desc = k !== 0 && k !== 2; }
+    renderLB();
+  });
+  document.querySelectorAll(".seg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".seg button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      view = b.dataset.view; renderLB();
+    });
+  });
+  renderLB();
+
+  /* ---------- explorer ---------- */
+  var EX = [];
+  try { EX = JSON.parse(document.getElementById("examples").textContent); } catch (e) { EX = []; }
+  var DOM = {
+    northwind: ["Northwind", "web · shopping", "WebArena"], railplan: ["Railplan", "web · rail travel", "Mind2Web"],
+    tabletop: ["Tabletop", "web · food delivery", "Mind2Web"], gatefold: ["Gatefold", "web · ticketing", "Mind2Web"],
+    carousel: ["Carousel", "web · marketplace", "VisualWebArena"], deskflow: ["Deskflow", "desktop", "OSWorld"],
+    pocketflow: ["PocketFlow", "mobile", "AndroidWorld"], retaildesk: ["RetailDesk", "tool use", "τ-bench"]
+  };
+  var TYPE = { misclick: "a different element was clicked", fail: "the same action, a different outcome", omit: "a step was skipped", fact: "a page reported a different fact" };
+  var exEl = document.getElementById("ex"), exTabs = document.getElementById("ex-tabs"), cur = 0;
+  function nice(v) { return v === "none" ? "none" : v; }
+  function actLabel(a) { return a.label ? a.label : a.id; }
+  function mark(v) { return v ? '<span class="mk y" title="correct">✓</span>' : '<span class="mk n" title="wrong">✗</span>'; }
+  function renderEx() {
+    var e = EX[cur]; if (!e) { exEl.innerHTML = '<p style="padding:20px">Examples could not be loaded.</p>'; return; }
+    var d = DOM[e.domain] || [e.domain, "", ""];
+    var opts = e.choices.map(function (c) {
+      var cls = c === e.label_a ? "A" : (c === e.label_b ? "B" : "");
+      return '<span class="opt ' + cls + '">' + esc(nice(c)) + (cls ? " <i>" + cls + "</i>" : "") + "</span>";
+    }).join("");
+    var diff;
+    if (e.same_action) {
+      diff = '<span class="hl A">A</span><span class="act">' + esc(e.act_a) + (e.out_a.length ? '<span class="out">→ ' + esc(e.out_a.join(" · ")) + "</span>" : "") + "</span>" +
+             '<span class="hl B">B</span><span class="act">' + esc(e.act_b) + (e.out_b.length ? '<span class="out">→ ' + esc(e.out_b.join(" · ")) + "</span>" : "") + "</span>";
+    } else {
+      diff = '<span class="hl A">A</span><span class="act">' + esc(e.act_a) + "</span>" + '<span class="hl B">B</span><span class="act">' + esc(e.act_b) + "</span>";
+    }
+    var screen = e.shot
+      ? '<div class="screen' + (e.domain === "pocketflow" ? " phone" : "") + '"><img src="' + esc(e.shot) + '" alt="The current screen, identical in both histories" loading="lazy"></div>'
+      : '<div class="screen"><pre>' + esc(e.screen_text) + "</pre></div>";
+    var sc = '<div class="sc"><div class="h">Method</div><div class="h">L1 recover · A B</div><div class="h">L2 act · A B</div>';
+    e.scores.forEach(function (s) {
+      function cell(v) { var ok = v[0] && v[1]; return mark(v[0]) + mark(v[1]) + '<span class="pair ' + (ok ? "y" : "n") + '">' + (ok ? "pair ✓" : "no credit") + "</span>"; }
+      sc += '<div class="' + (s.m === "DC-Ledger" ? "ours" : "") + '">' + esc(s.m) + "</div><div>" + cell(s.l1) + "</div><div>" + cell(s.l2) + "</div>";
+    });
+    sc += "</div>";
+    exEl.innerHTML =
+      '<div class="ex-top"><div class="ex-meta"><span class="chip">' + esc(d[1]) + '</span><span class="chip">modeled on ' + esc(d[2]) + '</span><span class="chip">change: ' + esc(e.type) + '</span><span class="chip">' + e.distance + ' steps before the decision</span></div>' +
+      '<div class="ex-task"><b>Task</b>' + esc(e.task) + "</div></div>" +
+      '<div class="ex-body grid-fix"><div class="ex-left">' +
+        '<div><div class="blk-h"><span>Step ' + e.step + ": the one that differs</span></div><div class=\"hist\">" + diff + '</div><p class="note" style="margin:8px 0 0">' + esc(TYPE[e.type] || "") + ". Every other step leads to the same current screen.</p></div>" +
+        '<div class="qbox"><div class="blk-h"><span style="color:var(--a)">L1 question</span></div><div class="q">' + esc(e.question) + '</div><div class="opts">' + opts + "</div></div>" +
+      "</div>" +
+      '<div class="ex-right"><div class="blk-h"><span>Current screen</span><span>same in A and B</span></div>' + screen +
+        '<div><div class="blk-h"><span style="color:var(--b)">L2 correct next action</span></div><div class="l2row">' +
+          '<div class="l2c A"><div class="who">History A</div><div class="act">' + e.answers_a.map(function (a) { return esc(actLabel(a)); }).join(" or ") + "</div></div>" +
+          '<div class="l2c B"><div class="who">History B</div><div class="act">' + e.answers_b.map(function (a) { return esc(actLabel(a)); }).join(" or ") + "</div></div>" +
+        "</div></div></div></div>" +
+      '<div class="ex-scores"><div class="blk-h"><span>How methods did on this pair</span></div>' + sc + "</div>";
+    Array.prototype.forEach.call(exTabs.children, function (b, i) { b.classList.toggle("on", i === cur); b.setAttribute("aria-selected", i === cur); });
+  }
+  EX.forEach(function (e, i) {
+    var d = DOM[e.domain] || [e.domain, ""];
+    var b = document.createElement("button"); b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab");
+    b.innerHTML = esc(d[0]) + " <small>" + esc(d[1].split(" · ")[0]) + "</small>";
+    b.addEventListener("click", function () { cur = i; renderEx(); }); exTabs.appendChild(b);
+  });
+  renderEx();
+
+  /* ---------- copy bibtex ---------- */
+  var cb = document.getElementById("copybib");
+  cb.addEventListener("click", function () {
+    var t = document.getElementById("bib").textContent;
+    function done() { cb.textContent = "Copied"; setTimeout(function () { cb.textContent = "Copy"; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () {});
+  });
+})();
+</script>
+</body>
+</html>
