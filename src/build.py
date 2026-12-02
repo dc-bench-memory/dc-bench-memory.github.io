@@ -8,7 +8,7 @@ then:
 import json, pathlib
 
 # Set to the public Hugging Face dataset URL once it exists; None shows "Coming soon".
-DATASET_URL = None
+DATASET_URL = "https://huggingface.co/datasets/dc-bench-memory/dc-bench"
 
 DB_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>'
 
